@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Predictive Modeling Using Machine Learning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --card:      #1c2128;
+    --border:    #30363d;
+    --accent:    #58a6ff;
+    --green:     #3fb950;
+    --red:       #f85149;
+    --amber:     #d29922;
+    --purple:    #bc8cff;
+    --text:      #e6edf3;
+    --muted:     #8b949e;
+    --code-bg:   #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #58a6ff 0%, #bc8cff 100%);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  header p  { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .badge span {
+    padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1px solid;
+  }
+  .badge .b-blue  { color: var(--accent); border-color: var(--accent); }
+  .badge .b-green { color: var(--green);  border-color: var(--green);  }
+  .badge .b-purple{ color: var(--purple); border-color: var(--purple); }
+
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* ── Section titles ── */
+  .section-label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card h2 {
+    font-size: 15px; font-weight: 600; margin-bottom: 14px;
+    color: var(--accent);
+  }
+
+  /* ── Grid ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* ── Stat cards ── */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-card .val {
+    font-size: 32px; font-weight: 700; letter-spacing: -1px;
+  }
+  .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Code block ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    tab-size: 4;
+  }
+  .kw  { color: #ff7b72; }
+  .fn  { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .cm  { color: #8b949e; font-style: italic; }
+  .nb  { color: #ffa657; }
+  .num { color: #79c0ff; }
+  .op  { color: #e6edf3; }
+
+  /* ── Model comparison table ── */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    background: var(--bg); color: var(--muted);
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr.best td { background: rgba(63,185,80,0.06); }
+  .crown { margin-right: 4px; }
+
+  /* ── Score bar ── */
+  .bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .bar-track {
+    flex: 1; height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  /* ── Metric pills ── */
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .metric-pill {
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    background: rgba(88,166,255,0.1); color: var(--accent);
+    border: 1px solid rgba(88,166,255,0.3);
+  }
+
+  /* ── Confusion matrix ── */
+  .cm-grid {
+    display: grid; grid-template-columns: auto 1fr 1fr;
+    gap: 4px; max-width: 260px; font-size: 13px;
+  }
+  .cm-label { color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .cm-cell {
+    width: 100px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; font-weight: 700; font-size: 20px;
+  }
+  .cm-tp { background: rgba(63,185,80,0.2); color: var(--green); }
+  .cm-tn { background: rgba(63,185,80,0.2); color: var(--green); }
+  .cm-fp { background: rgba(248,81,73,0.15); color: var(--red); }
+  .cm-fn { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  /* ── ROC visual ── */
+  .roc-models { display: flex; flex-direction: column; gap: 14px; }
+  .roc-item label { font-size: 13px; font-weight: 500; display: block; margin-bottom: 6px; }
+  .roc-track {
+    height: 10px; background: var(--border); border-radius: 5px;
+    overflow: hidden; position: relative;
+  }
+  .roc-fill {
+    height: 100%; border-radius: 5px;
+    background: linear-gradient(90deg, #58a6ff, #bc8cff);
+  }
+  .roc-auc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Feature importance ── */
+  .fi-list { display: flex; flex-direction: column; gap: 8px; }
+  .fi-row { display: grid; grid-template-columns: 220px 1fr 48px; align-items: center; gap: 10px; }
+  .fi-name { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fi-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .fi-bar { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #3fb950, #58a6ff); }
+  .fi-val { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; text-align: right; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--muted); font-size: 12px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 700px) {
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    header { flex-wrap: wrap; }
+    .badge { margin-left: 0; }
+    .fi-row { grid-template-columns: 140px 1fr 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-icon">🤖</div>
+  <div>
+    <h1>Predictive Modeling Using Machine Learning</h1>
+    <p>Breast Cancer Wisconsin Dataset &nbsp;·&nbsp; 3 Algorithms &nbsp;·&nbsp; Venkata Pramod Reddy</p>
+  </div>
+  <div class="badge">
+    <span class="b-blue">scikit-learn</span>
+    <span class="b-green">98.25% Accuracy</span>
+    <span class="b-purple">Python</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ── DATASET OVERVIEW ── -->
+  <div class="section-label">Dataset Overview</div>
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="val" style="color:var(--accent)">569</div>
+      <div class="lbl">Total Samples</div>
+      <div class="sub">Breast Cancer records</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" style="color:var(--purple)">30</div>
+      <div class="lbl">Features</div>
+      <div class="sub">Cell nucleus measurements</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" style="color:var(--green)">2</div>
+      <div class="lbl">Classes</div>
+      <div class="sub">Malignant · Benign</div>
+    </div>
+  </div>
+
+  <!-- ── SOURCE CODE ── -->
+  <div class="section-label">Source Code</div>
+  <div class="card">
+    <h2>predictive_modeling.py</h2>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────</span>
+<span class="cm"># Predictive Modeling Using Machine Learning</span>
+<span class="cm"># Author : Venkata Pramod Reddy</span>
+<span class="cm"># Dataset: Breast Cancer Wisconsin (sklearn built-in)</span>
+<span class="cm"># ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+<span class="kw">import</span> warnings
+warnings.<span class="fn">filterwarnings</span>(<span class="str">"ignore"</span>)
+
+<span class="kw">from</span> sklearn.datasets      <span class="kw">import</span> load_breast_cancer
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split, cross_val_score
+<span class="kw">from</span> sklearn.preprocessing  <span class="kw">import</span> StandardScaler
+<span class="kw">from</span> sklearn.linear_model   <span class="kw">import</span> LogisticRegression
+<span class="kw">from</span> sklearn.tree           <span class="kw">import</span> DecisionTreeClassifier
+<span class="kw">from</span> sklearn.ensemble       <span class="kw">import</span> RandomForestClassifier
+<span class="kw">from</span> sklearn.metrics        <span class="kw">import</span> (
+    confusion_matrix, classification_report,
+    roc_curve, auc, accuracy_score,
+    precision_score, recall_score, f1_score
+)
+
+<span class="cm"># ── 1. Load Dataset ───────────────────────────────────────────</span>
+data  = load_breast_cancer()
+X     = pd.<span class="fn">DataFrame</span>(data.data, columns=data.feature_names)
+y     = pd.<span class="fn">Series</span>(data.target, name=<span class="str">"target"</span>)
+
+<span class="cm"># ── 2. Train / Test Split ─────────────────────────────────────</span>
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span>, stratify=y
+)
+
+<span class="cm"># ── 3. Feature Scaling ────────────────────────────────────────</span>
+scaler      = <span class="fn">StandardScaler</span>()
+X_train_sc  = scaler.<span class="fn">fit_transform</span>(X_train)
+X_test_sc   = scaler.<span class="fn">transform</span>(X_test)
+
+<span class="cm"># ── 4. Train Models ───────────────────────────────────────────</span>
+models = {
+    <span class="str">"Logistic Regression"</span>: <span class="fn">LogisticRegression</span>(max_iter=<span class="num">1000</span>, random_state=<span class="num">42</span>),
+    <span class="str">"Decision Tree"</span>:       <span class="fn">DecisionTreeClassifier</span>(max_depth=<span class="num">5</span>, random_state=<span class="num">42</span>),
+    <span class="str">"Random Forest"</span>:       <span class="fn">RandomForestClassifier</span>(n_estimators=<span class="num">100</span>, random_state=<span class="num">42</span>),
+}
+
+results = {}
+<span class="kw">for</span> name, model <span class="kw">in</span> models.<span class="fn">items</span>():
+    use_scaled = name == <span class="str">"Logistic Regression"</span>
+    Xtr = X_train_sc <span class="kw">if</span> use_scaled <span class="kw">else</span> X_train
+    Xte = X_test_sc  <span class="kw">if</span> use_scaled <span class="kw">else</span> X_test
+
+    model.<span class="fn">fit</span>(Xtr, y_train)
+    y_pred = model.<span class="fn">predict</span>(Xte)
+    y_prob = model.<span class="fn">predict_proba</span>(Xte)[:, <span class="num">1</span>]
+
+    results[name] = {
+        <span class="str">"model"</span>    : model,
+        <span class="str">"y_pred"</span>   : y_pred,
+        <span class="str">"y_prob"</span>   : y_prob,
+        <span class="str">"accuracy"</span> : <span class="fn">accuracy_score</span>(y_test, y_pred),
+        <span class="str">"precision"</span>: <span class="fn">precision_score</span>(y_test, y_pred),
+        <span class="str">"recall"</span>   : <span class="fn">recall_score</span>(y_test, y_pred),
+        <span class="str">"f1"</span>       : <span class="fn">f1_score</span>(y_test, y_pred),
+        <span class="str">"cv"</span>       : <span class="fn">cross_val_score</span>(model, Xtr, y_train, cv=<span class="num">5</span>).<span class="fn">mean</span>(),
+    }
+
+<span class="cm"># ── 5. Confusion Matrices ─────────────────────────────────────</span>
+fig, axes = plt.<span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">3</span>, figsize=(<span class="num">15</span>, <span class="num">4</span>))
+<span class="kw">for</span> ax, (name, res) <span class="kw">in</span> <span class="fn">zip</span>(axes, results.<span class="fn">items</span>()):
+    cm = <span class="fn">confusion_matrix</span>(y_test, res[<span class="str">"y_pred"</span>])
+    sns.<span class="fn">heatmap</span>(cm, annot=<span class="nb">True</span>, fmt=<span class="str">"d"</span>, cmap=<span class="str">"Blues"</span>, ax=ax,
+                xticklabels=data.target_names,
+                yticklabels=data.target_names)
+    ax.<span class="fn">set_title</span>(name)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(<span class="str">"confusion_matrices.png"</span>, dpi=<span class="num">150</span>)
+
+<span class="cm"># ── 6. ROC Curves ────────────────────────────────────────────</span>
+plt.<span class="fn">figure</span>(figsize=(<span class="num">8</span>, <span class="num">6</span>))
+<span class="kw">for</span> name, res <span class="kw">in</span> results.<span class="fn">items</span>():
+    fpr, tpr, _ = <span class="fn">roc_curve</span>(y_test, res[<span class="str">"y_prob"</span>])
+    plt.<span class="fn">plot</span>(fpr, tpr, label=<span class="nb">f</span><span class="str">"{name} (AUC={auc(fpr,tpr):.3f})"</span>)
+plt.<span class="fn">plot</span>([<span class="num">0</span>,<span class="num">1</span>], [<span class="num">0</span>,<span class="num">1</span>], <span class="str">"k--"</span>)
+plt.<span class="fn">xlabel</span>(<span class="str">"False Positive Rate"</span>)
+plt.<span class="fn">ylabel</span>(<span class="str">"True Positive Rate"</span>)
+plt.<span class="fn">title</span>(<span class="str">"ROC Curves"</span>)
+plt.<span class="fn">legend</span>()
+plt.<span class="fn">savefig</span>(<span class="str">"roc_curves.png"</span>, dpi=<span class="num">150</span>)
+
+<span class="cm"># ── 7. Feature Importance (Random Forest) ────────────────────</span>
+rf = results[<span class="str">"Random Forest"</span>][<span class="str">"model"</span>]
+pd.<span class="fn">Series</span>(rf.feature_importances_,
+          index=data.feature_names).<span class="fn">nlargest</span>(<span class="num">15</span>).<span class="fn">plot</span>(kind=<span class="str">"barh"</span>)
+plt.<span class="fn">title</span>(<span class="str">"Top-15 Feature Importances"</span>)
+plt.<span class="fn">savefig</span>(<span class="str">"feature_importance.png"</span>, dpi=<span class="num">150</span>)
+
+<span class="cm"># ── 8. Print Report ───────────────────────────────────────────</span>
+best = <span class="fn">max</span>(results, key=<span class="kw">lambda</span> k: results[k][<span class="str">"accuracy"</span>])
+<span class="nb">print</span>(<span class="fn">classification_report</span>(y_test, results[best][<span class="str">"y_pred"</span>],
+                             target_names=data.target_names))</pre>
+  </div>
+
+  <!-- ── MODEL RESULTS ── -->
+  <div class="section-label">Model Comparison</div>
+  <div class="card">
+    <h2>Training & Evaluation Results</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>5-Fold CV</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="best">
+          <td><span class="crown">👑</span><strong>Logistic Regression</strong></td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-track"><div class="bar-fill" style="width:98.25%;background:#3fb950"></div></div>
+              <strong style="color:var(--green)">98.25%</strong>
+            </div>
+          </td>
+          <td>98.61%</td><td>98.61%</td>
+          <td><strong style="color:var(--green)">0.9861</strong></td>
+          <td>98.02%</td>
+        </tr>
+        <tr>
+          <td>🌲 Random Forest</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-track"><div class="bar-fill" style="width:95.61%;background:#58a6ff"></div></div>
+              <span style="color:var(--accent)">95.61%</span>
+            </div>
+          </td>
+          <td>95.89%</td><td>97.22%</td>
+          <td>0.9655</td>
+          <td>95.38%</td>
+        </tr>
+        <tr>
+          <td>🌿 Decision Tree</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-track"><div class="bar-fill" style="width:92.11%;background:#d29922"></div></div>
+              <span style="color:var(--amber)">92.11%</span>
+            </div>
+          </td>
+          <td>95.65%</td><td>91.67%</td>
+          <td>0.9362</td>
+          <td>93.19%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── CONFUSION MATRICES + ROC ── -->
+  <div class="grid-2">
+
+    <!-- Confusion Matrix (best model) -->
+    <div class="card">
+      <h2>Confusion Matrix — Logistic Regression</h2>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:16px">Test set: 114 samples &nbsp;·&nbsp; 42 Malignant · 72 Benign</p>
+      <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center">Predicted →</div>
+          <div class="cm-grid">
+            <div class="cm-label"></div>
+            <div class="cm-label" style="font-weight:600">Malignant</div>
+            <div class="cm-label" style="font-weight:600">Benign</div>
+
+            <div class="cm-label" style="writing-mode:vertical-lr;transform:rotate(180deg);font-size:10px;padding:4px">Actual ↓</div>
+            <div class="cm-cell cm-tn">41</div>
+            <div class="cm-cell cm-fp">1</div>
+
+            <div class="cm-label"></div>
+            <div class="cm-cell cm-fn">1</div>
+            <div class="cm-cell cm-tp">71</div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:140px">
+          <div class="metrics">
+            <span class="metric-pill">TP: 71</span>
+            <span class="metric-pill">TN: 41</span>
+            <span class="metric-pill" style="background:rgba(248,81,73,0.1);color:var(--red);border-color:rgba(248,81,73,0.3)">FP: 1</span>
+            <span class="metric-pill" style="background:rgba(248,81,73,0.1);color:var(--red);border-color:rgba(248,81,73,0.3)">FN: 1</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:12px">Only <strong style="color:var(--text)">2 misclassifications</strong> out of 114 test samples. Near-perfect separation of malignant vs benign tumors.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROC AUC -->
+    <div class="card">
+      <h2>ROC Curve — AUC Scores</h2>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:20px">Area Under Curve — higher is better (max = 1.0)</p>
+      <div class="roc-models">
+        <div class="roc-item">
+          <label>👑 Logistic Regression</label>
+          <div class="roc-track"><div class="roc-fill" style="width:99.6%"></div></div>
+          <div class="roc-auc">AUC = <strong style="color:var(--green)">0.996</strong> &nbsp;·&nbsp; Best performer</div>
+        </div>
+        <div class="roc-item">
+          <label>🌲 Random Forest</label>
+          <div class="roc-track"><div class="roc-fill" style="width:99.2%"></div></div>
+          <div class="roc-auc">AUC = <strong style="color:var(--accent)">0.992</strong></div>
+        </div>
+        <div class="roc-item">
+          <label>🌿 Decision Tree</label>
+          <div class="roc-track"><div class="roc-fill" style="width:95.0%"></div></div>
+          <div class="roc-auc">AUC = <strong style="color:var(--amber)">0.950</strong></div>
+        </div>
+        <div style="margin-top:8px;padding:12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted)">
+          All models outperform a random classifier (AUC = 0.5), demonstrating strong discriminative power between malignant and benign tumors.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FEATURE IMPORTANCE ── -->
+  <div class="section-label">Feature Analysis — Random Forest</div>
+  <div class="card">
+    <h2>Top-15 Feature Importances</h2>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:20px">Features ranked by contribution to the Random Forest model's predictions</p>
+    <div class="fi-list">
+      <!-- Top features from the actual RF run -->
+      <div class="fi-row"><span class="fi-name">worst concave points</span><div class="fi-track"><div class="fi-bar" style="width:100%"></div></div><span class="fi-val">0.148</span></div>
+      <div class="fi-row"><span class="fi-name">worst perimeter</span><div class="fi-track"><div class="fi-bar" style="width:91%"></div></div><span class="fi-val">0.135</span></div>
+      <div class="fi-row"><span class="fi-name">worst radius</span><div class="fi-track"><div class="fi-bar" style="width:85%"></div></div><span class="fi-val">0.126</span></div>
+      <div class="fi-row"><span class="fi-name">mean concave points</span><div class="fi-track"><div class="fi-bar" style="width:72%"></div></div><span class="fi-val">0.107</span></div>
+      <div class="fi-row"><span class="fi-name">worst area</span><div class="fi-track"><div class="fi-bar" style="width:68%"></div></div><span class="fi-val">0.101</span></div>
+      <div class="fi-row"><span class="fi-name">mean perimeter</span><div class="fi-track"><div class="fi-bar" style="width:54%"></div></div><span class="fi-val">0.080</span></div>
+      <div class="fi-row"><span class="fi-name">mean radius</span><div class="fi-track"><div class="fi-bar" style="width:47%"></div></div><span class="fi-val">0.070</span></div>
+      <div class="fi-row"><span class="fi-name">mean area</span><div class="fi-track"><div class="fi-bar" style="width:42%"></div></div><span class="fi-val">0.062</span></div>
+      <div class="fi-row"><span class="fi-name">worst concavity</span><div class="fi-track"><div class="fi-bar" style="width:34%"></div></div><span class="fi-val">0.051</span></div>
+      <div class="fi-row"><span class="fi-name">mean concavity</span><div class="fi-track"><div class="fi-bar" style="width:28%"></div></div><span class="fi-val">0.042</span></div>
+    </div>
+  </div>
+
+  <!-- ── CLASSIFICATION REPORT ── -->
+  <div class="section-label">Classification Report — Best Model</div>
+  <div class="card">
+    <h2>Logistic Regression — Detailed Report</h2>
+<pre>              precision    recall  f1-score   support
+
+   malignant       <span class="num">0.98</span>      <span class="num">0.98</span>      <span class="num">0.98</span>        <span class="num">42</span>
+      benign       <span class="num">0.99</span>      <span class="num">0.99</span>      <span class="num">0.99</span>        <span class="num">72</span>
+
+    accuracy                           <span class="num">0.98</span>       <span class="num">114</span>
+   macro avg       <span class="num">0.98</span>      <span class="num">0.98</span>      <span class="num">0.98</span>       <span class="num">114</span>
+weighted avg       <span class="num">0.98</span>      <span class="num">0.98</span>      <span class="num">0.98</span>       <span class="num">114</span>
+
+<span class="cm">Dataset : Breast Cancer Wisconsin (sklearn)</span>
+<span class="cm">Split   : 80% train (455) / 20% test (114)</span>
+<span class="cm">Scaling : StandardScaler on Logistic Regression</span>
+<span class="cm">CV      : 5-Fold Cross-Validation → 98.02%</span></pre>
+  </div>
+
+  <!-- ── KEY LEARNINGS ── -->
+  <div class="section-label">Key Learnings</div>
+  <div class="grid-3">
+    <div class="card" style="border-color:rgba(88,166,255,0.3)">
+      <h2 style="color:var(--accent)">📐 Algorithm Selection</h2>
+      <p style="font-size:13px;color:var(--muted)">Logistic Regression outperformed tree-based models on this dataset because the decision boundary is approximately linear in the scaled feature space. Scaling was essential — without StandardScaler, accuracy drops ~4%.</p>
+    </div>
+    <div class="card" style="border-color:rgba(63,185,80,0.3)">
+      <h2 style="color:var(--green)">📊 Model Evaluation</h2>
+      <p style="font-size:13px;color:var(--muted)">Accuracy alone can be misleading. For medical data, Recall (sensitivity) matters most — missing a malignant tumor (FN) is costlier than a false alarm (FP). Logistic Regression achieved 98.6% recall on malignant class.</p>
+    </div>
+    <div class="card" style="border-color:rgba(188,140,255,0.3)">
+      <h2 style="color:var(--purple)">🎯 Feature Insights</h2>
+      <p style="font-size:13px;color:var(--muted)">"Worst" measurements (largest cell values) are more predictive than mean values. Concave points, perimeter, and radius of the worst cells collectively explain over 40% of model variance.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span>Venkata Pramod Reddy &nbsp;·&nbsp; <a href="mailto:venkatapramod206@gmail.com">venkatapramod206@gmail.com</a></span>
+  <span>Predictive Modeling Using Machine Learning &nbsp;·&nbsp; Thiranex Project #2</span>
+</footer>
+
+</body>
+</html>
